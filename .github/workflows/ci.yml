@@ -9,22 +9,27 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # 1. Récupérer le code du dépôt
+      # 1. Récupérer le code avec tout l'historique
       - name: Checkout
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
+      # 2. Scanner les secrets (Gitleaks)
       - name: Gitleaks scan
         uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      # 3. Compiler et lancer les tests
-      - name: Build et tests Maven
-        run: mvn -B clean package
+      # 3. Installer Java 17
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
 
-            # 4. Compiler, tester ET analyser avec SonarCloud
+      # 4. Compiler, tester et analyser le code (SonarCloud)
       - name: Build, tests et analyse SonarCloud
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
@@ -33,19 +38,12 @@ jobs:
           -Dsonar.host.url=https://sonarcloud.io
           -Dsonar.organization=${{ secrets.SONAR_ORGANIZATION }}
           -Dsonar.projectKey=${{ secrets.SONAR_PROJECT_KEY }}
-      # 5. Construire l'image et la publier
-      - name: Build et push de l'image
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          push: true
-          tags: ${{ secrets.DOCKERHUB_USERNAME }}/calculatrice:latest
 
-      # 6. Construire l'image SANS la publier
+      # 5. Construire l'image sans la publier
       - name: Build de l'image
         run: docker build -t ${{ secrets.DOCKERHUB_USERNAME }}/calculatrice:latest .
 
-      # 7. Scanner l'image avec Trivy
+      # 6. Scanner l'image (Trivy)
       - name: Scan Trivy
         uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
@@ -55,6 +53,13 @@ jobs:
           ignore-unfixed: true
           exit-code: '1'
 
-      # 8. Publier seulement si le scan est OK
+      # 7. Se connecter à Docker Hub
+      - name: Login Docker Hub
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      # 8. Publier seulement si tout est OK
       - name: Push de l'image
-        run: docker push ${{ secrets.DOCKERHUB_USERNAME }}/calculatrice:latest    
+        run: docker push ${{ secrets.DOCKERHUB_USERNAME }}/calculatrice:latest
