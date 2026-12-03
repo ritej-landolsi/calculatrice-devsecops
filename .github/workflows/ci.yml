@@ -38,3 +38,21 @@ jobs:
           context: .
           push: true
           tags: ${{ secrets.DOCKERHUB_USERNAME }}/calculatrice:latest
+
+      # 6. Construire l'image SANS la publier
+      - name: Build de l'image
+        run: docker build -t ${{ secrets.DOCKERHUB_USERNAME }}/calculatrice:latest .
+
+      # 7. Scanner l'image avec Trivy
+      - name: Scan Trivy
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: ${{ secrets.DOCKERHUB_USERNAME }}/calculatrice:latest
+          format: table
+          severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          exit-code: '1'
+
+      # 8. Publier seulement si le scan est OK
+      - name: Push de l'image
+        run: docker push ${{ secrets.DOCKERHUB_USERNAME }}/calculatrice:latest    
