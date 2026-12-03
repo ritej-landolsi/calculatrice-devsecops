@@ -24,13 +24,15 @@ jobs:
       - name: Build et tests Maven
         run: mvn -B clean package
 
-      # 4. Se connecter à Docker Hub avec les secrets
-      - name: Login Docker Hub
-        uses: docker/login-action@v3
-        with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-
+            # 4. Compiler, tester ET analyser avec SonarCloud
+      - name: Build, tests et analyse SonarCloud
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        run: >
+          mvn -B verify org.sonarsource.scanner.maven:sonar-maven-plugin:sonar
+          -Dsonar.host.url=https://sonarcloud.io
+          -Dsonar.organization=${{ secrets.SONAR_ORGANIZATION }}
+          -Dsonar.projectKey=${{ secrets.SONAR_PROJECT_KEY }}
       # 5. Construire l'image et la publier
       - name: Build et push de l'image
         uses: docker/build-push-action@v6
