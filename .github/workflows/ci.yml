@@ -12,14 +12,13 @@ jobs:
       # 1. Récupérer le code du dépôt
       - name: Checkout
         uses: actions/checkout@v4
-
-      # 2. Installer Java 17
-      - name: Setup Java
-        uses: actions/setup-java@v4
         with:
-          distribution: temurin
-          java-version: '17'
-          cache: maven
+          fetch-depth: 0
+
+      - name: Gitleaks scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       # 3. Compiler et lancer les tests
       - name: Build et tests Maven
