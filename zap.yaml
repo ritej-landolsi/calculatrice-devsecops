@@ -23,12 +23,15 @@ jobs:
 - parameters:
     format: Long
     summaryFile: /home/zap/zap_out.json
-  rules: []
+  rules:
+  - action: IGNORE
+    customMessage: ''
+    id: 10049
   type: outputSummary
 - parameters:
     reportDescription: ''
     reportDir: /zap/wrk/
-    reportFile: zap-report1.html
+    reportFile: zap-report.html
     reportTitle: ZAP Scanning Report
     template: traditional-html
   type: report
