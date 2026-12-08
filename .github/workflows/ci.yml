@@ -40,6 +40,8 @@ jobs:
           -Dsonar.projectKey=${{ secrets.SONAR_PROJECT_KEY }}
 
       # 5. Construire l'image sans la publier
+            # 5. Construire l'image sans la publier
+
       - name: Build de l'image
         run: docker build -t ${{ secrets.DOCKERHUB_USERNAME }}/calculatrice:latest .
 
