@@ -26,6 +26,9 @@ services:
       - "3000:3000"
     environment:
       - GF_SECURITY_ADMIN_PASSWORD=${GRAFANA_PASSWORD}
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./monitoring/grafana-datasource.yml:/etc/grafana/provisioning/datasources/datasource.yml:ro
     depends_on:
       - prometheus
     networks:
@@ -34,3 +37,6 @@ services:
 networks:
   monitoring:
     driver: bridge
+
+volumes:
+  grafana-data:
